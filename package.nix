@@ -11,7 +11,11 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./Makefile ./engine-cli.cpp ];
+    fileset = lib.fileset.unions [ 
+    ./Makefile
+    ./engine-cli.cpp
+    ./compile_flags.txt
+    ];
   };
 
   # libdj omits performance_data_table.hpp from its installed headers.
