@@ -7,16 +7,32 @@
 
 	outputs = { self, nixpkgs }:
 		let
-			system = "x86_64-linux";
-			pkgs = nixpkgs.legacyPackages.${system};
-			engine-cli = pkgs.callPackage ./package.nix {};
+			systems = [
+				"x86_64-linux"
+				"aarch64-linux"
+				"aarch64-darwin"
+			];
+		packages = nixpkgs.lib.genAttrs systems (sys:
+			let
+				pkgs = nixpkgs.legacyPackages.${sys};
+			in
+			{
+				default = pkgs.callPackage ./package.nix {};
+			});
 		in
 		{
-			packages.${system}.default = engine-cli;
-			devShells.${system}.default = pkgs.mkShell {
-				inputsFrom = [ engine-cli ];
-				packages = [ pkgs.clang-tools ];
-				inherit (engine-cli) NIX_CFLAGS_COMPILE;
-			};
+			inherit packages;
+			devShells = nixpkgs.lib.genAttrs systems (sys:
+			let
+				pkgs = nixpkgs.legacyPackages.${sys};
+				engine-cli = packages.${sys}.default;
+			in
+			{
+				default = pkgs.mkShell {
+					inputsFrom = [ engine-cli ];
+					packages = [ pkgs.clang-tools ];
+					inherit (engine-cli) NIX_CFLAGS_COMPILE;
+				};
+			});
 		};
 }
