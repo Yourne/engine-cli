@@ -1,4 +1,4 @@
-CXX := clang++
+# CXX := clang++ # gnu make CXX is predefined by platform
 CXXFLAGS := -std=c++20 -Wall -Wextra -Wpedantic
 LDLIBS := -ldjinterop -ltag
 
