@@ -115,7 +115,7 @@ int run(int argc, char* argv[]) {
 	// std::cout << "Hello, Engine DJ!\n";
 
 	if (argc != 4) {
-		std::cerr << "wrong number of args: engine-cli create <playlist folder> <destination folder>\n";
+		std::cerr << "wrong number of args: engine-cli import <playlist folder> <destination folder>\n";
 		return 1;
 	}
 
@@ -123,8 +123,8 @@ int run(int argc, char* argv[]) {
 	// there are 4 ways to initialize a variable in modern C++
 	// a practical approach is to reserve curly braces for object initialization
 	// and parentheses for function calling
-	if (std::string_view { argv[1] } != "create") {
-		std::cerr << "the first argument must be 'create'\n";
+	if (std::string_view { argv[1] } != "import") {
+		std::cerr << "the first argument must be 'import'\n";
 		return 1;
 	}
 
