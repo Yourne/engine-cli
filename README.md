@@ -1,5 +1,5 @@
 # engine-cli
-A command-line tool for importing music inot an Engine DJ library.
+A command-line tool for importing music into an Engine DJ library.
 
 It scans a music dir, copies audio files and creates or updates an Engine DJ databasea.
 
@@ -33,4 +33,4 @@ and only the new songs will be insert into the database.
 
 The song analysis -- waveforms, tempo, key -- is left to the Engine DJ OS 
 because it isn't a trivial task: new songs are flagged as "not analyzed" for
-this purposes.
+this purpose.
