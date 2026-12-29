@@ -5,12 +5,12 @@
 #include <exception>
 #include <string>
 #include <stdexcept>
+#include <chrono>
 #include <djinterop/engine/engine.hpp>
 #include <djinterop/track.hpp>
 #include "djinterop/engine/v3/engine_library.hpp"
 #include "djinterop/track_snapshot.hpp"
 #include <taglib/fileref.h>
-#include <chrono>
 
 namespace fs = std::filesystem;
 namespace engine = djinterop::engine;
@@ -18,10 +18,13 @@ namespace engine = djinterop::engine;
 std::vector<std::string> extentions { ".wav", ".flac", ".mp3" };
 
 bool is_supported_extension(
-	const std::string_view s,
+	std::string str,
 	const std::vector<std::string>& exts) {
+	for (char& c : str) {
+		c = std::tolower(static_cast<unsigned char>(c));
+	}
 	for (const auto& ext : exts) {
-		if (s == ext) {
+		if (str == ext) {
 			return true;
 		}
 	}
@@ -35,7 +38,7 @@ bool copy_track(
 	fs::create_directories(destination.parent_path()); // idempotent function
 	if (fs::exists(destination) && fs::file_size(destination) != source_file_size) {
 		std::cerr << "Destination file " << destination << " exists "
-			"but its doesn't match the source file\n"; 
+			"but its size doesn't match the source file\n"; 
 		return false;
 	}
 	return fs::copy_file(source, destination, fs::copy_options::skip_existing);
@@ -53,8 +56,6 @@ bool is_subdir(
 	const auto src = fs::weakly_canonical(fs::absolute(source));
 	const auto dst = fs::weakly_canonical(fs::absolute(destination));
 	const auto relative_path = dst.lexically_relative(src);
-	// std::cout << "src: " << src << "\ndst: " << dst << "\n";
-	// std::cout << relative_path << "\n";
 	if (relative_path.empty()) {
 		throw std::invalid_argument { "The source to destination "
 			"relative path cannot be constructed" };
@@ -183,11 +184,13 @@ int run(int argc, char* argv[]) {
 
 		auto ts = create_track_snapshot(fileref);
 		if (!ts.has_value()) continue;
-
 		if (copy_track(entry, dest_path, file_size)) {
 			std::cout << "[COPIED] " << rel_path << "\n";
 		} else {
 			std::cout << "[EXISTS] " << rel_path << "\n";
+			// TODO: recover when file is created but it isn't inserted
+			// in the db
+			continue;
 		}
 
 		ts->file_bytes = file_size;
@@ -195,21 +198,12 @@ int run(int argc, char* argv[]) {
 		const auto track = db.create_track(*ts);
 		std::cout << "[INSERTED] #" << track.id() << " " << rel_path << "\n";
 		track_table.set_is_analyzed(track.id(), false);
-		// std::cout << "is analyzed? " << track_table.get_is_analyzed(track.id()) << "\n";
-		// std::cout << ts.value() << "\n";
 	}
 	return 0;
 }
 
 int main(int argc, char* argv[]) {
 	try {
-		// fs::path source { "./sample/crate" };
-		// fs::path dest { "sample/export" };
-		// std::cout << is_subdir("sample/crate", "export") << "\n";
-		// std::cout << is_subdir("sample/crate", "sample/crate/export") << "\n";
-		// std::cout << is_subdir("sample/crate/house", "./sample/crate") << "\n";
-		// std::cout << is_subdir("sample/crate", "./sample/crate/export") << "\n";
-
 		// special rule of the main function:
 		// returns 0 by default when it arrives at the end
 		return run(argc, argv);
