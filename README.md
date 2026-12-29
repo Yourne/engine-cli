@@ -31,6 +31,5 @@ If you want to add a new song to the database, you run again
 `nix run github:yourne/engine-cli -- import <music-dir> <library-dir>`
 and only the new songs will be insert into the database.
 
-The song analysis -- waveforms, tempo, key -- is left to the Engine DJ OS 
-because it isn't a trivial task: new songs are flagged as "not analyzed" for
-this purpose.
+The song analysis -- waveforms, tempo, key -- is left to the Engine DJ OS; new songs 
+are flagged as "not analyzed" for this purpose.
