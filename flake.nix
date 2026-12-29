@@ -30,7 +30,8 @@
 			{
 				default = pkgs.mkShell {
 					inputsFrom = [ engine-cli ];
-					packages = [ pkgs.clang-tools ];
+					packages = [ pkgs.clang-tools ]
+						++ pkgs.lib.optional pkgs.stdenv.isDarwin pkgs.git;
 					inherit (engine-cli) NIX_CFLAGS_COMPILE;
 				};
 			});
